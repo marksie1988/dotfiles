@@ -111,8 +111,8 @@ if [[ "$OSTYPE" == "darwin"* ]]; then
   # Dock: enable highlight hover effect for the grid view of a stack (Dock)
   defaults write com.apple.dock mouse-over-hilite-stack -bool true
 
-  # Set the icon size of Dock items to 36 pixels
-  defaults write com.apple.dock tilesize -int 36
+  # Use the system default Dock icon size (an earlier version forced 36 pixels)
+  defaults delete com.apple.dock tilesize 2>/dev/null
 
   # Change minimize/maximize window effect
   defaults write com.apple.dock mineffect -string "scale"
