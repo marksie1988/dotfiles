@@ -238,6 +238,15 @@ regenerate_completions() {
   command -v docker >/dev/null && docker completion zsh >~/.zsh/completions/_docker 2>/dev/null
 }
 
+# Keep repo-only files out of $HOME. The yadm repo checks out into $HOME, so a
+# tracked AGENTS.md would land at ~/AGENTS.md and be picked up by AI agents for
+# every project under it. Sparse checkout leaves the file in the repo (edit it
+# from a normal clone) but removes it from the deployed home directory.
+# Idempotent, so it is safe to run on every update check.
+apply_yadm_excludes() {
+  yadm sparse-checkout set --no-cone '/*' '!/AGENTS.md' 2>/dev/null
+}
+
 # Daily/Runtime checks (optimized)
 FETCH_MARKER="/tmp/.yadm_fetch_done"
 FORCE_UPDATE=false
@@ -251,6 +260,7 @@ log "INFO" "Current Version: $local_tag"
 if [[ ! -f "$FETCH_MARKER" || -z "$(find "$FETCH_MARKER" -mmin -1440)" || "$FORCE_UPDATE" == true || "$INITIAL_SETUP_JUST_RAN" == "1" ]]; then
   log "INFO" "Checking for dotfiles updates..."
   yadm fetch --tags 2>/dev/null
+  apply_yadm_excludes
   regenerate_completions
   touch "$FETCH_MARKER"
 fi
