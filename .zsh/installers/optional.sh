@@ -36,9 +36,6 @@ if [[ "$HAS_GUI" == "true" ]]; then
   prompt_install "VS Code" "code" "brew install --cask visual-studio-code && code --install-extension ms-python.python && code --install-extension ms-toolsai.jupyter"
 fi
 
-# beads
-prompt_install "beads" "beads" "npm install -g @beads/bd"
-
 # Gemini CLI
 prompt_install "Gemini CLI" "gemini" "npm install -g @google/gemini-cli"
 
