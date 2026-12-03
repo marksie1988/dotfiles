@@ -12,22 +12,19 @@ Other distros may work but are not regularly tested.
 ## Install
 
 ```sh
-# 1. Install yadm + zsh + a Nerd Font-capable terminal (e.g. Ghostty).
+# 1. Install yadm (and curl/git on a bare machine).
 #    macOS:
-brew install yadm zsh
+brew install yadm
 #    Debian/Ubuntu:
-sudo apt install -y yadm zsh curl git
+sudo apt install -y yadm curl git
 
-# 2. Make zsh your login shell.
-chsh -s "$(which zsh)"
-
-# 3. Clone this repo into your home directory.
-yadm clone https://github.com/marksie1988/dotfiles.git
-
-# 4. Start a new zsh session. The bootstrap (.zsh/zshrc_manager.sh) will
-#    install the rest of the tooling the first time.
-exec zsh
+# 2. Clone and bootstrap.
+yadm clone --bootstrap https://github.com/marksie1988/dotfiles.git
 ```
+
+The bootstrap (`.config/yadm/bootstrap`) installs zsh if it is missing, makes it your login shell, then launches it.
+That first zsh launch runs `.zsh/zshrc_manager.sh`, which installs the rest of the tooling (starship, herdr, and so on).
+If you cloned without `--bootstrap`, run `yadm bootstrap` afterwards.
 
 On first launch, the bootstrap runs installers in `.zsh/installers/` in parallel. Progress is logged to `~/.zsh/logs/setup.log`. A marker at `~/.zsh/.setup_done` prevents re-running — delete it or pass `--setup` to re-run.
 
@@ -45,6 +42,7 @@ Daily runs check for upstream dotfile updates via `yadm fetch --tags` at most on
 | `.config/k9s/` | k9s config and Rose Pine Moon skin. |
 | `.config/nvim/` | Neovim config (kickstart-style, lazy.nvim). |
 | `.config/ghostty/` | Ghostty terminal config, Rose Pine Moon theme. |
+| `.config/yadm/bootstrap` | Post-clone bootstrap: installs zsh, sets it as the login shell, launches it. |
 | `.config/herdr/` | herdr config, Rose Pine theme. |
 | `.config/bat/` | bat config. |
 | `.config/starship.toml` | Starship prompt. |

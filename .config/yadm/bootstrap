@@ -1,0 +1,71 @@
+#!/bin/sh
+# yadm bootstrap - runs after `yadm clone --bootstrap <url>` (or `yadm bootstrap`).
+# Ensures zsh is installed, makes it the login shell, then starts it so the
+# first-launch setup in ~/.zsh/zshrc_manager.sh runs.
+
+set -eu
+
+log() { printf '[bootstrap] %s\n' "$*"; }
+
+install_zsh() {
+  case "$(uname -s)" in
+    Darwin)
+      if ! command -v brew >/dev/null 2>&1; then
+        log "Installing Homebrew..."
+        /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+        if [ -x /opt/homebrew/bin/brew ]; then
+          eval "$(/opt/homebrew/bin/brew shellenv)"
+        elif [ -x /usr/local/bin/brew ]; then
+          eval "$(/usr/local/bin/brew shellenv)"
+        fi
+      fi
+      brew install zsh
+      ;;
+    Linux)
+      if command -v pacman >/dev/null 2>&1; then
+        sudo pacman -S --needed --noconfirm zsh curl git
+      elif command -v apt >/dev/null 2>&1; then
+        sudo apt install -y zsh curl git
+      elif command -v dnf >/dev/null 2>&1; then
+        sudo dnf install -y zsh curl git
+      else
+        log "No supported package manager (pacman/apt/dnf) found"
+        exit 1
+      fi
+      ;;
+    *)
+      log "Unsupported OS: $(uname -s)"
+      exit 1
+      ;;
+  esac
+}
+
+if ! command -v zsh >/dev/null 2>&1; then
+  log "zsh not found, installing..."
+  install_zsh
+fi
+
+zsh_path="$(command -v zsh)"
+
+# chsh only accepts shells listed in /etc/shells.
+if [ -f /etc/shells ] && ! grep -qx "$zsh_path" /etc/shells; then
+  log "Adding $zsh_path to /etc/shells"
+  echo "$zsh_path" | sudo tee -a /etc/shells >/dev/null
+fi
+
+current_shell="$(getent passwd "$(id -un)" 2>/dev/null | cut -d: -f7 || true)"
+[ -n "$current_shell" ] || current_shell="${SHELL:-}"
+if [ "$current_shell" != "$zsh_path" ]; then
+  log "Setting zsh as the default shell (may prompt for your password)"
+  chsh -s "$zsh_path" || log "chsh failed - run: chsh -s $zsh_path"
+else
+  log "zsh is already the default shell"
+fi
+
+# Start zsh so ~/.zshrc runs the first-launch tool installers. Only when a
+# terminal is attached, since setup prompts for input.
+if [ -t 0 ] && [ -t 1 ]; then
+  log "Launching zsh to run the dotfiles setup..."
+  exec "$zsh_path" -l
+fi
+log "No terminal attached - open a new zsh session to finish setup."
