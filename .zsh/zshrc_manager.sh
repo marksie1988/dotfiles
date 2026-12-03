@@ -98,6 +98,34 @@ backup_existing() {
   fi
 }
 
+# Change detection for setup steps. Each step stores a checksum of the files it
+# is built from in ~/.zsh/.stamp_<name>; when the files change (e.g. after a
+# yadm pull) the step re-runs. A missing stamp counts as changed.
+#   tools - tool installers + config.sh (idempotent, safe to repeat)
+#   macos - macOS defaults script
+setup_hash() {
+  local f
+  {
+    case "$1" in
+      tools)
+        cat "$HOME/.zsh/config.sh"
+        for f in "$HOME"/.zsh/installers/*.sh; do
+          case "${f:t}" in
+            optional.sh | macos_defaults.sh | keys.sh) ;;
+            *) cat "$f" ;;
+          esac
+        done
+        ;;
+      macos) cat "$HOME/.zsh/installers/macos_defaults.sh" ;;
+    esac
+  } 2>/dev/null | cksum
+}
+setup_changed() {
+  local stamp="$HOME/.zsh/.stamp_$1"
+  [[ ! -f "$stamp" || "$(<"$stamp")" != "$(setup_hash "$1")" ]]
+}
+setup_stamp() { setup_hash "$1" >"$HOME/.zsh/.stamp_$1"; }
+
 # Install / ensure all declared tools. Safe to re-run — every installer
 # short-circuits when its binary is already on PATH. Called on initial
 # setup AND after every successful dotfiles pull, so new tools added in
@@ -167,6 +195,7 @@ run_tool_installers() {
 
     wait # Wait for background installers
   )
+  setup_stamp tools
 }
 
 # Setup logic (gated by marker file or --setup flag)
@@ -180,12 +209,24 @@ if [[ ! -f "$SETUP_MARKER" || "$1" == "--setup" ]]; then
   source ~/.zsh/installers/optional.sh
   if [[ "$OS_TYPE" == "darwin" ]]; then
     source ~/.zsh/installers/macos_defaults.sh
+    setup_stamp macos
   fi
   source ~/.zsh/installers/keys.sh
 
   touch "$SETUP_MARKER"
   log "INFO" "Setup complete."
   INITIAL_SETUP_JUST_RAN=1
+else
+  # Already set up: re-run only the steps whose files changed since last time.
+  if setup_changed tools; then
+    log "INFO" "Installer changes detected, ensuring tools are installed..."
+    run_tool_installers
+  fi
+  if [[ "$OS_TYPE" == "darwin" ]] && setup_changed macos; then
+    log "INFO" "macOS defaults changed, re-applying..."
+    source ~/.zsh/installers/macos_defaults.sh
+    setup_stamp macos
+  fi
 fi
 
 # Completions are (re)generated below alongside the daily yadm fetch, so they

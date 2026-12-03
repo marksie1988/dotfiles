@@ -28,6 +28,10 @@ If you cloned without `--bootstrap`, run `yadm bootstrap` afterwards.
 
 On first launch, the bootstrap runs installers in `.zsh/installers/` in parallel. Progress is logged to `~/.zsh/logs/setup.log`. A marker at `~/.zsh/.setup_done` prevents re-running — delete it or pass `--setup` to re-run.
 
+Setup steps re-run automatically when their files change.
+Checksums are kept in `~/.zsh/.stamp_tools` (installers and `config.sh`) and `~/.zsh/.stamp_macos` (`macos_defaults.sh`).
+Delete a stamp to force that step to run again on the next shell start.
+
 Daily runs check for upstream dotfile updates via `yadm fetch --tags` at most once every 24h.
 
 ## What's in here
