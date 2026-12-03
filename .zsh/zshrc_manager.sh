@@ -160,6 +160,10 @@ run_tool_installers() {
       source ~/.zsh/installers/claude-code.sh
       install_claude_code
     ) &
+    (
+      source ~/.zsh/installers/ardia.sh
+      install_ardia
+    ) &
 
     wait # Wait for background installers
   )
