@@ -42,6 +42,7 @@ This document provides a comprehensive overview of the custom shortcuts, aliases
 
 ### Dotfiles
 - `dotupdate`: `yadm pull`, then reload zsh. Gets untagged commits too; changed installers and macOS defaults re-run on the new shell.
+- `dotinstall`: Force the tool installers to run again on the next shell start. Use it when a tool was added or an install failed.
 - `dfup`: Re-check for a new version tag now (bypasses the 24h fetch marker).
 
 ### System & Network

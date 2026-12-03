@@ -32,6 +32,8 @@ alias dfup='rm -f /tmp/.yadm_fetch_done && exec zsh'
 # Pull the latest dotfiles from master (tagged or not) and reload the shell.
 # Changed installers and macOS defaults re-run on the new shell start.
 alias dotupdate='yadm pull && exec zsh'
+# Force the tool installers to run again (e.g. a tool was added or an install failed).
+alias dotinstall='rm -f ~/.zsh/.stamp_tools && exec zsh'
 
 # Automtion
 alias k="kubectl"
