@@ -29,6 +29,9 @@ alias gum='git fetch upstream && git merge upstream/master'
 alias lg='lazygit'
 # Force a dotfiles update check (bypasses the 24h fetch marker)
 alias dfup='rm -f /tmp/.yadm_fetch_done && exec zsh'
+# Pull the latest dotfiles from master (tagged or not) and reload the shell.
+# Changed installers and macOS defaults re-run on the new shell start.
+alias dotupdate='yadm pull && exec zsh'
 
 # Automtion
 alias k="kubectl"

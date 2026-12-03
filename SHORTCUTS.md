@@ -40,6 +40,10 @@ This document provides a comprehensive overview of the custom shortcuts, aliases
 - `tree`: Tree view via `eza`.
 - `path`: Print each PATH entry on a new line.
 
+### Dotfiles
+- `dotupdate`: `yadm pull`, then reload zsh. Gets untagged commits too; changed installers and macOS defaults re-run on the new shell.
+- `dfup`: Re-check for a new version tag now (bypasses the 24h fetch marker).
+
 ### System & Network
 - `pubip`: Get public IP address.
 - `localip`: Get local IP address.
