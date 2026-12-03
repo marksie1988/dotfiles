@@ -126,6 +126,17 @@ setup_changed() {
 }
 setup_stamp() { setup_hash "$1" >"$HOME/.zsh/.stamp_$1"; }
 
+# Prints the names of REQUIRED_TOOLS that are not installed. ~/.local/bin is
+# checked directly because exports.sh has not added it to PATH yet at this point.
+missing_required_tools() {
+  local t
+  local missing=()
+  for t in "${REQUIRED_TOOLS[@]}"; do
+    command -v "$t" >/dev/null 2>&1 || [[ -x "$HOME/.local/bin/$t" ]] || missing+=("$t")
+  done
+  echo "${missing[*]}"
+}
+
 # Install / ensure all declared tools. Safe to re-run — every installer
 # short-circuits when its binary is already on PATH. Called on initial
 # setup AND after every successful dotfiles pull, so new tools added in
@@ -195,7 +206,13 @@ run_tool_installers() {
 
     wait # Wait for background installers
   )
-  setup_stamp tools
+  local missing
+  missing=$(missing_required_tools)
+  if [[ -n "$missing" ]]; then
+    log "WARN" "Required tools still missing: $missing - will retry on the next shell start"
+  else
+    setup_stamp tools
+  fi
 }
 
 # Setup logic (gated by marker file or --setup flag)

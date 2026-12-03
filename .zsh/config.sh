@@ -5,6 +5,10 @@
 # Mandatory Packages
 MANDATORY_PACKAGES=(yadm zsh curl unzip wget jq git fzf ripgrep direnv)
 
+# Tools that must exist once the installers have run. If any is missing the
+# tools step is not stamped as done, so it retries on the next shell start.
+REQUIRED_TOOLS=(starship herdr)
+
 # Starship Configuration
 STARSHIP_VERSION="latest"
 
