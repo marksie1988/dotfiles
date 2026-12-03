@@ -3,11 +3,12 @@ theme = Rose Pine Moon
 font-family = Hack Nerd Font Mono
 font-size = 15
 
-# Opaque window with no titlebar (macOS). On macOS 26 a toolbar or tab bar gives
-# a window the large Liquid Glass corner radius; hidden keeps the tighter one.
-# Tabs and panes are handled by herdr.
-background-opacity = 1
-macos-titlebar-style = hidden
+# Translucent, blurred window (macOS). The tabs titlebar is kept so the window
+# can be dragged and double-clicked to maximise; the cost is the larger
+# macOS 26 corner radius.
+background-opacity = 0.8
+background-blur = 50
+macos-titlebar-style = tabs
 
 cursor-style = block
 mouse-hide-while-typing = true
